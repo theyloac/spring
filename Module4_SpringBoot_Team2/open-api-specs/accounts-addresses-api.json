@@ -1,0 +1,498 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Accounts - Addresses API",
+    "version": "1.1.0"
+  },
+  "paths": {
+    "/api/accounts/{accountId}/addresses": {
+      "get": {
+        "summary": "List all addresses for an account",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of addresses (empty array if none exist)",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Address"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Create a new address for an account",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Address created",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Address"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/accounts/{accountId}/addresses/{addressId}": {
+      "get": {
+        "summary": "Retrieve a specific address",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "addressId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Address found",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Address"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Address not found",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Replace an existing address",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "addressId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Address updated",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Address"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Address not found",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete an address",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "addressId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Address deleted",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Address not found",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/accounts": {
+      "get": {
+        "summary": "List accounts for the authenticated user",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accounts for this user",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AccountSummary"
+                      }
+                    }
+                  },
+                  "required": [
+                    "accounts"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "X-New-Access-Token": {
+        "description": "Rotated access token (JWT). Issued on every successful response.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-User-Id": {
+        "description": "User id resolved by the server from the validated token. Informational only.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Cache-Control": {
+        "description": "Disable caching when issuing rotated tokens.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "no-store"
+      }
+    },
+    "schemas": {
+      "Address": {
+        "type": "object",
+        "properties": {
+          "addressId": {
+            "type": "integer"
+          },
+          "street": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "addressId",
+          "street",
+          "city",
+          "postalCode",
+          "regionId"
+        ]
+      },
+      "AddressInput": {
+        "type": "object",
+        "properties": {
+          "street": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "regionId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "street",
+          "city",
+          "postalCode",
+          "regionId"
+        ]
+      },
+      "AccountSummary": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accountId",
+          "active"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "X-User-Id": {
+        "name": "X-User-Id",
+        "in": "header",
+        "required": false,
+        "description": "Optional user identifier for request context (logging/correlation). Not used for authorization.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

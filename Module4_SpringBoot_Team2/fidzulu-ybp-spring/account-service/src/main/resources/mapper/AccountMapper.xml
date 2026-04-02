@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fidzulu.account.mapper.AccountMapper">
+
+
+    <resultMap id="AccountResultMap" type="com.fidzulu.account.model.Account">
+        <id property="accId" column="ACC_ID" />
+        <result property="userId" column="USER_ID" />
+        <result property="type" column="TYPE_ID" javaType="com.fidzulu.common.enums.AccountType" typeHandler="com.fidzulu.account.mapper.typehandler.AccountTypeHandler"/>
+        <result property="regId" column="REG_ID" />
+        <result property="startDate" column="ACC_STARTDATE" />
+        <result property="active" column="ACC_ISACTIVE" typeHandler="com.fidzulu.account.mapper.typehandler.BooleanToYNTypeHandler" />
+    </resultMap>
+
+    <insert id="insertAccount" parameterType="com.fidzulu.account.model.Account">
+        INSERT INTO FIDZULU.ACCOUNTS (ACC_ID, USER_ID, TYPE_ID, REG_ID, ACC_STARTDATE, ACC_ISACTIVE)
+        VALUES (
+            #{accId},
+            #{userId},
+            #{type, typeHandler=com.fidzulu.account.mapper.typehandler.AccountTypeHandler},
+            #{regId},
+            #{startDate},
+            #{active, typeHandler=com.fidzulu.account.mapper.typehandler.BooleanToYNTypeHandler}
+        )
+    </insert>
+    
+    <select id="getAllAccounts" resultMap="AccountResultMap">
+        SELECT ACC_ID, USER_ID, TYPE_ID, REG_ID, ACC_STARTDATE, ACC_ISACTIVE
+        FROM FIDZULU.ACCOUNTS
+    </select>
+
+    <select id="getAccountById" resultMap="AccountResultMap" parameterType="int">
+        SELECT ACC_ID, USER_ID, TYPE_ID, REG_ID, ACC_STARTDATE, ACC_ISACTIVE
+        FROM FIDZULU.ACCOUNTS
+        WHERE ACC_ID = #{accId}
+    </select>
+
+    <select id="getAccountsByUserId" resultMap="AccountResultMap" parameterType="int">
+        SELECT ACC_ID, USER_ID, TYPE_ID, REG_ID, ACC_STARTDATE, ACC_ISACTIVE
+        FROM FIDZULU.ACCOUNTS
+        WHERE USER_ID = #{userId}
+    </select>
+
+    <select id="getAccountByUserIdAndType" resultMap="AccountResultMap" parameterType="map">
+        SELECT ACC_ID, USER_ID, TYPE_ID, REG_ID, ACC_STARTDATE, ACC_ISACTIVE
+        FROM FIDZULU.ACCOUNTS
+        WHERE USER_ID = #{userId} AND TYPE_ID = #{type}
+    </select>
+    
+    <update id="updateAccountActiveStatus" parameterType="map">
+        UPDATE FIDZULU.ACCOUNTS
+        SET ACC_ISACTIVE = #{active, typeHandler=com.fidzulu.account.mapper.typehandler.BooleanToYNTypeHandler}
+        WHERE ACC_ID = #{accId}
+    </update>
+</mapper>

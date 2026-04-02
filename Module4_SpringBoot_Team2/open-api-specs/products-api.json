@@ -1,0 +1,488 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Product API",
+    "version": "1.1.0",
+    "description": "Product API MVP. Subtype attributes are optional and only appear for supported categories, and only the applicable subtype is returned (others are omitted). Current support: Electronics → electronicAttributes (modelNumber, specs, warrantyPeriod, powerConsumption); Food → foodAttributes (ingredients, nutritionFacts, expirationDate, storageInstructions); Books → bookAttributes (author, publisher, isbn, pageCount, language); Clothing → clothingAttributes (size, color, material, gender, careInstructions). Other categories currently return no subtype object; clients must handle its absence."
+  },
+  "paths": {
+    "/api/products": {
+      "get": {
+        "summary": "List products",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products matching filters (simple array)",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductListItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filter"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/products/search": {
+      "get": {
+        "summary": "Search products by name",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Free-form search text matched against product name"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products whose names match the search text (simple array)",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductListItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid search text"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "summary": "Get product detail",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product detail",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "summary": "List categories",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/X-User-Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categories (simple array)",
+            "headers": {
+              "X-New-Access-Token": {
+                "$ref": "#/components/headers/X-New-Access-Token"
+              },
+              "X-User-Id": {
+                "$ref": "#/components/headers/X-User-Id"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/Cache-Control"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "X-New-Access-Token": {
+        "description": "Rotated access token (JWT). Issued on every successful response.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "X-User-Id": {
+        "description": "User id resolved by the server from the validated token. Informational only.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Cache-Control": {
+        "description": "Disable caching when issuing rotated tokens.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "no-store"
+      }
+    },
+    "schemas": {
+      "MoneyAmount": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "example": "USD"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "example": 499.0
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "description": "Highest current price as of now"
+      },
+      "ProductListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "integer"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "parentCategoryId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "parentCategoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "brandId": {
+            "type": "integer"
+          },
+          "brandName": {
+            "type": "string"
+          },
+          "startingPrice": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "categoryId",
+          "categoryName",
+          "brandId",
+          "brandName",
+          "startingPrice"
+        ]
+      },
+      "ProductDetail": {
+        "description": "Includes core product data, generic detail, and optional subtype attributes when the category provides them. Only the applicable subtype is returned; others are omitted.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProductListItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "productDetail": {
+                "$ref": "#/components/schemas/ProductDetailInfo"
+              },
+              "bookAttributes": {
+                "$ref": "#/components/schemas/BookAttributes"
+              },
+              "electronicAttributes": {
+                "$ref": "#/components/schemas/ElectronicAttributes"
+              },
+              "foodAttributes": {
+                "$ref": "#/components/schemas/FoodAttributes"
+              },
+              "clothingAttributes": {
+                "$ref": "#/components/schemas/ClothingAttributes"
+              }
+            }
+          }
+        ]
+      },
+      "ProductDetailInfo": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "countryOfOrigin": {
+            "type": "string"
+          },
+          "warrantyInfo": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "format": "double"
+          },
+          "dimensions": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ElectronicAttributes": {
+        "type": "object",
+        "properties": {
+          "modelNumber": {
+            "type": "string"
+          },
+          "specs": {
+            "type": "string"
+          },
+          "warrantyPeriod": {
+            "type": "string"
+          },
+          "powerConsumption": {
+            "type": "string"
+          }
+        }
+      },
+      "FoodAttributes": {
+        "type": "object",
+        "properties": {
+          "ingredients": {
+            "type": "string"
+          },
+          "nutritionFacts": {
+            "type": "string"
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "storageInstructions": {
+            "type": "string"
+          }
+        }
+      },
+      "BookAttributes": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "isbn": {
+            "type": "string"
+          },
+          "pageCount": {
+            "type": "integer"
+          },
+          "language": {
+            "type": "string"
+          }
+        }
+      },
+      "ClothingAttributes": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "careInstructions": {
+            "type": "string"
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentCategoryId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "parentCategoryName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "parameters": {
+      "X-User-Id": {
+        "name": "X-User-Id",
+        "in": "header",
+        "required": false,
+        "description": "Optional user identifier for request context (logging/correlation). Not used for authorization.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
+}

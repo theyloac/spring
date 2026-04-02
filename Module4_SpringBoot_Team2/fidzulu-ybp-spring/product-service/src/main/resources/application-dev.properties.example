@@ -1,0 +1,8 @@
+# Local development — copy to application-dev.properties and fill in values
+spring.datasource.url=jdbc:oracle:thin:@CHANGEME:1521/XEPDB1
+spring.datasource.username=CHANGEME
+spring.datasource.password=CHANGEME
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+
+logging.level.com.fidzulu.product=debug
+logging.level.org.mybatis=debug
